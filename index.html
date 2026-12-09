@@ -247,6 +247,7 @@ nav img{transition:transform .3s}nav.s img{transform:scale(.82)}nav{transition:b
     <label>What do you need help with?</label>
     <select name="need"><option>Social media management</option><option>Graphic design</option><option>Content writing</option><option>Paid advertising</option><option>Website or SEO</option><option>Chatbot automation</option><option>Not sure yet</option></select>
     <label>Preferred call time (PH time)</label><input name="time" placeholder="e.g. Tuesday 2pm">
+    <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
     <button class="btn" type="submit">Book my free call</button>
     <small>We'll only use your details to schedule your call.</small>
   </form>
@@ -290,12 +291,15 @@ addEventListener('scroll',function(){t||(t=requestAnimationFrame(tick))},{passiv
 })();
 </script>
 <script>
-// ponytail: mailto submit, swap for Google Apps Script/Sheet endpoint when you want leads logged
+// leads go to the Google Sheet "Leads" tab via Apps Script web app
+const LEADS_URL='https://script.google.com/macros/s/AKfycbx7fLiiXcROgDV4_A2ic3egdpR1EtjJCVZZlxVthUv6JzVTTmranaf_1tx6PcDUb602/exec';
 document.getElementById('f').addEventListener('submit',e=>{
   e.preventDefault();
-  const d=Object.fromEntries(new FormData(e.target));
-  const body=Object.entries(d).map(([k,v])=>k+': '+v).join('\n');
-  location.href='mailto:alphaworksdigitalmarketing@gmail.com?subject='+encodeURIComponent('Book a call: '+d.name)+'&body='+encodeURIComponent(body);
+  const f=e.target,b=f.querySelector('button'),t=b.textContent;
+  b.disabled=true;b.textContent='Sending...';
+  fetch(LEADS_URL,{method:'POST',mode:'no-cors',body:new URLSearchParams(new FormData(f))})
+    .then(()=>{f.innerHTML='<h3>Thank you!</h3><p>We got your details and will message you shortly to confirm your call.</p>'})
+    .catch(()=>{b.disabled=false;b.textContent=t;alert('Could not send. Please check your connection and try again.')});
 });
 </script>
 </body>
